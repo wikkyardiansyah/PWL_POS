@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\LevelController;
+use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WelcomeController;
 use Illuminate\Support\Facades\Route;
@@ -15,18 +16,63 @@ use Illuminate\Support\Facades\Route;
 // Halaman Utama / Dashboard
 Route::get('/', [WelcomeController::class, 'index']);
 
-// Kelompok rute untuk User menggunakan Yajra Datatables
+// Kelompok rute untuk User
 Route::group(['prefix' => 'user'], function () {
-    Route::get('/', [UserController::class, 'index']);          // Menampilkan halaman awal user
-    Route::post('/list', [UserController::class, 'list']);      // Memanggil fungsi list untuk ajax datatables
-    Route::get('/create', [UserController::class, 'create']);   // Menampilkan halaman form tambah user
-    Route::post('/', [UserController::class, 'store']);         // Menyimpan data user baru
-    Route::get('/{id}', [UserController::class, 'show']);       // Menampilkan detail user
-    Route::get('/{id}/edit', [UserController::class, 'edit']);   // Menampilkan halaman form edit user
-    Route::put('/{id}', [UserController::class, 'update']);     // Menyimpan perubahan data user
-    Route::delete('/{id}', [UserController::class, 'destroy']); // Menghapus data user
+    Route::get('/', [UserController::class, 'index']);
+    Route::post('/list', [UserController::class, 'list']);
+    Route::get('/create', [UserController::class, 'create']);
+    Route::post('/', [UserController::class, 'store']);
+    Route::get('/{id}', [UserController::class, 'show']);
+    Route::get('/{id}/edit', [UserController::class, 'edit']);
+    Route::put('/{id}', [UserController::class, 'update']);
+    Route::delete('/{id}', [UserController::class, 'destroy']);
 });
 
-// Rute lainnya (Level & Kategori)
-Route::get('/level', [LevelController::class, 'index']);
-Route::get('/kategori', [KategoriController::class, 'index']);
+// Kelompok rute untuk Level
+Route::group(['prefix' => 'level'], function () {
+    Route::get('/', [LevelController::class, 'index']);
+    Route::post('/list', [LevelController::class, 'list']);
+    Route::get('/create', [LevelController::class, 'create']);
+    Route::post('/', [LevelController::class, 'store']);
+    Route::get('/{id}', [LevelController::class, 'show']);
+    Route::get('/{id}/edit', [LevelController::class, 'edit']);
+    Route::put('/{id}', [LevelController::class, 'update']);
+    Route::delete('/{id}', [LevelController::class, 'destroy']);
+});
+
+// Kelompok rute untuk Kategori
+Route::group(['prefix' => 'kategori'], function () {
+    Route::get('/', [KategoriController::class, 'index']);
+    Route::post('/list', [KategoriController::class, 'list']);
+    Route::get('/create', [KategoriController::class, 'create']);
+    Route::post('/', [KategoriController::class, 'store']);
+    Route::get('/{id}', [KategoriController::class, 'show']);
+    Route::get('/{id}/edit', [KategoriController::class, 'edit']);
+    Route::put('/{id}', [KategoriController::class, 'update']);
+    Route::delete('/{id}', [KategoriController::class, 'destroy']);
+});
+
+// Kelompok rute untuk Supplier
+Route::group(['prefix' => 'supplier'], function () {
+    Route::get('/', [SupplierController::class, 'index']);
+    Route::post('/list', [SupplierController::class, 'list']);
+    Route::get('/create', [SupplierController::class, 'create']);
+    Route::post('/', [SupplierController::class, 'store']);
+    Route::get('/{id}', [SupplierController::class, 'show']);
+    Route::get('/{id}/edit', [SupplierController::class, 'edit']);
+    Route::put('/{id}', [SupplierController::class, 'update']);
+    Route::delete('/{id}', [SupplierController::class, 'destroy']);
+});
+use App\Http\Controllers\BarangController;
+
+Route::group(['prefix' => 'barang'], function () {
+    Route::get('/', [BarangController::class, 'index'])->name('barang.index');          // Halaman Utama
+    Route::post('/list', [BarangController::class, 'list'])->name('barang.list');      // Data untuk Table
+    Route::get('/create', [BarangController::class, 'create'])->name('barang.create');    // Form Tambah
+    Route::post('/', [BarangController::class, 'store'])->name('barang.store');         // Proses Simpan
+    Route::get('/{id}/edit', [BarangController::class, 'edit'])->name('barang.edit');  // Form Edit
+    Route::put('/{id}', [BarangController::class, 'update'])->name('barang.update');     // Proses Update
+    Route::delete('/{id}', [BarangController::class, 'destroy'])->name('barang.destroy'); // Proses Hapus
+    Route::get('/{id}', [BarangController::class, 'show'])->name('barang.show');       // Detail
+});
+
