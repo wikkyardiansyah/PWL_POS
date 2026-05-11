@@ -2,20 +2,19 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Foundation\Auth\User as Authenticatable; // Import ini
+use Illuminate\Notifications\Notifiable;
 
-class UserModel extends Model
+class UserModel extends Authenticatable // Ubah extends-nya di sini
 {
-    use HasFactory;
+    use Notifiable;
 
-    protected $table = 'm_user';
-    protected $primaryKey = 'user_id';
+    protected $table = 'm_user'; // Nama tabel di database kamu
+    protected $primaryKey = 'user_id'; // Nama primary key tabel kamu
+
+    // Tambahkan field yang boleh diisi (mass assignable)
     protected $fillable = ['level_id', 'username', 'nama', 'password'];
 
-    public function level(): BelongsTo
-    {
-        return $this->belongsTo(LevelModel::class, 'level_id', 'level_id');
-    }
+    // Sembunyikan password saat data dipanggil
+    protected $hidden = ['password'];
 }

@@ -5,7 +5,8 @@
     <div class="card-header">
         <h3 class="card-title">{{ $page->title }}</h3>
         <div class="card-tools">
-            <a class="btn btn-sm btn-primary mt-1" href="{{ route('barang.create') }}">Tambah</a>
+            <a class="btn btn-sm btn-primary mt-1" href="{{ url('barang/create') }}">Tambah</a>
+            <button onclick="modalAction('{{ url('/barang/create_ajax') }}')" class="btn btn-sm btn-success mt-1">Tambah Ajax</button>
         </div>
     </div>
     <div class="card-body">
@@ -22,34 +23,48 @@
                     <th>No</th>
                     <th>Kode Barang</th>
                     <th>Nama Barang</th>
+                    <th>Kategori</th>
                     <th>Harga Beli</th>
                     <th>Harga Jual</th>
-                    <th>Kategori</th>
                     <th>Aksi</th>
                 </tr>
             </thead>
         </table>
     </div>
 </div>
+
+<div id="myModal" class="modal fade animate shake" tabindex="-1" role="dialog" 
+     data-backdrop="static" data-keyboard="false" data-width="75%" aria-hidden="true"></div>
 @endsection
 
 @push('js')
 <script>
+    // Fungsi untuk memanggil modal
+    function modalAction(url = ''){
+        $('#myModal').load(url, function(){
+            $('#myModal').modal('show');
+        });
+    }
+
+    var dataBarang;
     $(function () {
-        $('#table_barang').DataTable({
+        dataBarang = $('#table_barang').DataTable({
             processing: true,
             serverSide: true,
             ajax: {
-                url: '{{ route('barang.list') }}',
-                type: 'POST'
+                url: "{{ url('barang/list') }}",
+                type: "POST",
+                data: function (d) {
+                    d._token = '{{ csrf_token() }}';
+                }
             },
             columns: [
                 { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
                 { data: 'barang_kode', name: 'barang_kode' },
                 { data: 'barang_nama', name: 'barang_nama' },
+                { data: 'kategori', name: 'kategori' },
                 { data: 'harga_beli', name: 'harga_beli' },
                 { data: 'harga_jual', name: 'harga_jual' },
-                { data: 'kategori', name: 'kategori' },
                 { data: 'aksi', name: 'aksi', orderable: false, searchable: false }
             ]
         });

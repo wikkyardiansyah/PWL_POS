@@ -7,6 +7,7 @@
         <div class="card-tools">
             <!-- INI TOMBOL TAMBAHNYA BRO -->
             <a class="btn btn-sm btn-primary mt-1" href="{{ url('supplier/create') }}">Tambah</a>
+            <button onclick="modalAction('{{ url('supplier/create_ajax') }}')" class="btn btn-sm btn-success mt-1">Tambah Ajax</button>
         </div>
     </div>
     <div class="card-body">
@@ -29,17 +30,65 @@
         </table>
     </div>
 </div>
+
+<div id="myModal" class="modal fade animate shake" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false" data-width="75%" aria-hidden="true"></div>
 @endsection
 
 @push('js')
 <script>
+    var dataSupplier;
+
+    function modalAction(url = '') {
+        $('#myModal').load(url, function() {
+            $('#myModal').modal('show');
+        });
+    }
+
+    function deleteAction(url) {
+        Swal.fire({
+            title: 'Apakah Anda Yakin?',
+            text: 'Data yang dihapus tidak dapat dikembalikan!',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Ya, Hapus',
+            cancelButtonText: 'Batal'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.post(url, {
+                    _token: $('meta[name="csrf-token"]').attr('content')
+                }, function(response) {
+                    if (response.status) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Berhasil',
+                            text: response.message
+                        });
+                        dataSupplier.ajax.reload();
+                        $('#myModal').modal('hide');
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: response.message
+                        });
+                    }
+                }, 'json');
+            }
+        });
+    }
+
     $(document).ready(function() {
-        var dataSupplier = $('#table_supplier').DataTable({
+        dataSupplier = $('#table_supplier').DataTable({
             serverSide: true, 
             ajax: {
                 "url": "{{ url('supplier/list') }}",
                 "dataType": "json",
                 "type": "POST",
+                data: function(d) {
+                    d._token = '{{ csrf_token() }}';
+                }
             },
             columns: [
                 {
